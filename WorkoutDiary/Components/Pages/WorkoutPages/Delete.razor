@@ -17,38 +17,7 @@
         <p><em>Loading...</em></p>
     }
     else {
-        <dl class="row">
-            <dt class="col-sm-2">Title</dt>
-            <dd class="col-sm-10">@workout.Title</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">PerformedOn</dt>
-            <dd class="col-sm-10">@workout.PerformedOn</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">DurationMinutes</dt>
-            <dd class="col-sm-10">@workout.DurationMinutes</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">DistanceKilometers</dt>
-            <dd class="col-sm-10">@workout.DistanceKilometers</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">MinHeartRate</dt>
-            <dd class="col-sm-10">@workout.MinHeartRate</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">MaxHeartRate</dt>
-            <dd class="col-sm-10">@workout.MaxHeartRate</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">Notes</dt>
-            <dd class="col-sm-10">@workout.Notes</dd>
-        </dl>
-        <dl class="row">
-            <dt class="col-sm-2">Status</dt>
-            <dd class="col-sm-10">@workout.Status</dd>
-        </dl>
+        <WorkoutCard Workout="workout" Caption="Перевірте, що видаляєте" ShowDetails="false" />
         <EditForm method="post" Model="workout" OnValidSubmit="DeleteWorkout" FormName="delete" Enhance>
             <button type="submit" class="btn btn-danger" disabled="@(workout is null)">Delete</button> |
             <a href="/workouts">Back to List</a>

@@ -1,0 +1,40 @@
+<div class="card mb-3">
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Caption))
+        {
+            <h6 class="text-muted">@Caption</h6>
+        }
+        <h5 class="card-title">@Workout.Title</h5>
+        <p class="card-text">
+            @Workout.PerformedOn.ToString("dd.MM.yyyy") · @Workout.DurationMinutes хв · @Workout.DistanceKilometers км
+        </p>
+        <span class="badge @StatusClass">@Workout.Status</span>
+
+        @if (ShowDetails)
+        {
+            <p class="card-text mt-2">Пульс: @Workout.MinHeartRate – @Workout.MaxHeartRate</p>
+            @if (!string.IsNullOrWhiteSpace(Workout.Notes))
+            {
+                <p class="card-text">Нотатки: @Workout.Notes</p>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Workout Workout { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
+
+    private string StatusClass => Workout.Status switch
+    {
+        WorkoutStatus.Completed => "bg-success",
+        WorkoutStatus.Skipped => "bg-secondary",
+        _ => "bg-primary"
+    };
+}
