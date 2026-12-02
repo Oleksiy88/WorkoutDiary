@@ -5,10 +5,22 @@
             <h6 class="text-muted">@Caption</h6>
         }
         <h5 class="card-title">@Workout.Title</h5>
+        @if (Workout.Sport is not null || Workout.Exercise is not null)
+        {
+            <p class="card-text text-muted mb-1">
+                @Workout.Sport?.Name
+                @if (Workout.Sport is not null && Workout.Exercise is not null)
+                {
+                    <text> · </text>
+                }
+                @Workout.Exercise?.Name
+            </p>
+        }
         <p class="card-text">
             @Workout.PerformedOn.ToString("dd.MM.yyyy") · @Workout.DurationMinutes хв · @Workout.DistanceKilometers км
         </p>
         <span class="badge @StatusClass">@Workout.Status</span>
+
 
         @if (ShowDetails)
         {
@@ -21,15 +33,19 @@
     </div>
 </div>
 
+
 @code {
     [Parameter, EditorRequired]
     public Workout Workout { get; set; } = default!;
 
+
     [Parameter]
     public string? Caption { get; set; }
 
+
     [Parameter]
     public bool ShowDetails { get; set; } = true;
+
 
     private string StatusClass => Workout.Status switch
     {

@@ -27,4 +27,9 @@ public class Workout
     public string? Notes { get; set; }
 
     public WorkoutStatus Status { get; set; }
+        public int SportId { get; set; }
+    public Sport? Sport { get; set; }
+
+    public int ExerciseId { get; set; }
+    public Exercise? Exercise { get; set; }
 }

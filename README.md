@@ -13,3 +13,39 @@ WorkoutDiary — вебзастосунок для обліку тренуван
 Особливість проєкту — порівняння двох періодів. Користувач зможе обрати
 два проміжки часу та побачити поруч кількість тренувань, сумарну
 тривалість, загальну дистанцію і динаміку показників.
+
+## Діаграма класів
+
+```mermaid
+classDiagram
+    class Workout {
+        +int Id
+        +string Title
+        +DateOnly PerformedOn
+        +int DurationMinutes
+        +decimal DistanceKilometers
+        +int MinHeartRate
+        +int MaxHeartRate
+        +string? Notes
+        +WorkoutStatus Status
+        +int SportId
+        +int ExerciseId
+    }
+    class Sport {
+        +int Id
+        +string Name
+    }
+    class Exercise {
+        +int Id
+        +string Name
+    }
+    class WorkoutStatus {
+        <<enumeration>>
+        Planned
+        Completed
+        Skipped
+    }
+    Sport "1" --> "*" Workout
+    Exercise "1" --> "*" Workout
+    Workout --> WorkoutStatus
+```

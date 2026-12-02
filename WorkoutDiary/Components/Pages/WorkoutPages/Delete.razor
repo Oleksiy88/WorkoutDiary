@@ -34,7 +34,10 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        workout = await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
+                workout = await context.Workouts
+            .Include(x => x.Sport)
+            .Include(x => x.Exercise)
+            .FirstOrDefaultAsync(m => m.Id == Id);
 
         if (workout is null)
         {

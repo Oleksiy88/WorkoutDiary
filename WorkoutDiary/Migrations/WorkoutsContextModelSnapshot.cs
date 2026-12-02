@@ -17,6 +17,38 @@ namespace WorkoutDiary.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("WorkoutDiary.Models.Exercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Exercises");
+                });
+
+            modelBuilder.Entity("WorkoutDiary.Models.Sport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Sports");
+                });
+
             modelBuilder.Entity("WorkoutDiary.Models.Workout", b =>
                 {
                     b.Property<int>("Id")
@@ -27,6 +59,9 @@ namespace WorkoutDiary.Migrations
                         .HasColumnType("REAL");
 
                     b.Property<int>("DurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ExerciseId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("MaxHeartRate")
@@ -42,6 +77,9 @@ namespace WorkoutDiary.Migrations
                     b.Property<DateOnly>("PerformedOn")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("SportId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
@@ -52,10 +90,33 @@ namespace WorkoutDiary.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("SportId");
+
                     b.HasIndex("Title", "PerformedOn")
                         .IsUnique();
 
                     b.ToTable("Workouts");
+                });
+
+            modelBuilder.Entity("WorkoutDiary.Models.Workout", b =>
+                {
+                    b.HasOne("WorkoutDiary.Models.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WorkoutDiary.Models.Sport", "Sport")
+                        .WithMany()
+                        .HasForeignKey("SportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Sport");
                 });
 #pragma warning restore 612, 618
         }

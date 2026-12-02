@@ -6,10 +6,13 @@
 @inject NavigationManager NavigationManager
 
 
+
 <PageTitle>Edit</PageTitle>
 
 
+
 <h1>Edit</h1>
+
 
 
 <h2>Workout</h2>
@@ -75,6 +78,26 @@ else
                     </InputSelect>
                     <ValidationMessage For="() => Workout.Status" class="text-danger" />
                 </div>
+                <div class="mb-3">
+                    <label for="sport" class="form-label">Вид спорту</label>
+                    <InputSelect id="sport" @bind-Value="Workout.SportId" class="form-select">
+                        @foreach (var s in sports)
+                        {
+                            <option value="@s.Id">@s.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => Workout.SportId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="exercise" class="form-label">Вправа</label>
+                    <InputSelect id="exercise" @bind-Value="Workout.ExerciseId" class="form-select">
+                        @foreach (var e in exercises)
+                        {
+                            <option value="@e.Id">@e.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => Workout.ExerciseId" class="text-danger" />
+                </div>
                 <button type="submit" class="btn btn-primary">Save</button>
             </EditForm>
         </div>
@@ -82,9 +105,11 @@ else
 }
 
 
+
 <div>
     <a href="/workouts">Back to List</a>
 </div>
+
 
 
 @code {
@@ -92,16 +117,28 @@ else
     private int Id { get; set; }
 
 
+
     [SupplyParameterFromForm]
     private Workout? Workout { get; set; }
 
+
     private string? error;
+    private List<Sport> sports = new();
+    private List<Exercise> exercises = new();
+
 
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        Workout ??= await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
+        Workout ??= await context.Workouts
+            .Include(x => x.Sport)
+            .Include(x => x.Exercise)
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        sports = await context.Sports.OrderBy(s => s.Name).ToListAsync();
+        exercises = await context.Exercises.OrderBy(e => e.Name).ToListAsync();
+
 
 
         if (Workout is null)
@@ -109,6 +146,7 @@ else
             NavigationManager.NotFound();
         }
     }
+
 
 
     // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -121,8 +159,10 @@ else
             return;
         }
 
+
         using var context = DbFactory.CreateDbContext();
         context.Attach(Workout!).State = EntityState.Modified;
+
 
 
         try
@@ -148,8 +188,10 @@ else
         }
 
 
+
         NavigationManager.NavigateTo("/workouts");
     }
+
 
 
     private bool WorkoutExists(int id)
