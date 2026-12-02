@@ -36,6 +36,7 @@ namespace WorkoutDiary.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Notes")
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("PerformedOn")
@@ -46,9 +47,13 @@ namespace WorkoutDiary.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Title", "PerformedOn")
+                        .IsUnique();
 
                     b.ToTable("Workouts");
                 });

@@ -1,12 +1,16 @@
 @page "/workouts/edit"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
 @using WorkoutDiary.Models
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
 
+
 <PageTitle>Edit</PageTitle>
 
+
 <h1>Edit</h1>
+
 
 <h2>Workout</h2>
 <hr />
@@ -21,6 +25,10 @@ else
             <EditForm method="post" Model="Workout" OnValidSubmit="UpdateWorkout" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
                 <ValidationSummary role="alert" />
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
                 <input type="hidden" name="Workout.Id" value="@Workout.Id" />
                 <div class="mb-3">
                     <label for="title" class="form-label">Title:</label>
@@ -73,21 +81,28 @@ else
     </div>
 }
 
+
 <div>
     <a href="/workouts">Back to List</a>
 </div>
+
 
 @code {
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
+
     [SupplyParameterFromForm]
     private Workout? Workout { get; set; }
+
+    private string? error;
+
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
         Workout ??= await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
+
 
         if (Workout is null)
         {
@@ -95,12 +110,20 @@ else
         }
     }
 
+
     // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks
     private async Task UpdateWorkout()
     {
+        if (Workout!.MinHeartRate > Workout.MaxHeartRate)
+        {
+            error = "Мінімальний пульс не може перевищувати максимальний";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         context.Attach(Workout!).State = EntityState.Modified;
+
 
         try
         {
@@ -117,9 +140,17 @@ else
                 throw;
             }
         }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Тренування з такою назвою на цю дату вже є";
+            return;
+        }
+
 
         NavigationManager.NavigateTo("/workouts");
     }
+
 
     private bool WorkoutExists(int id)
     {
