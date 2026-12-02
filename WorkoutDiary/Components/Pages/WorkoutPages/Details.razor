@@ -1,0 +1,60 @@
+@page "/workouts/details"
+@using Microsoft.EntityFrameworkCore
+@using WorkoutDiary.Models
+@inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Workout</h2>
+    <hr />
+    @if (workout is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@workout.Title</dd>
+            <dt class="col-sm-2">PerformedOn</dt>
+            <dd class="col-sm-10">@workout.PerformedOn</dd>
+            <dt class="col-sm-2">DurationMinutes</dt>
+            <dd class="col-sm-10">@workout.DurationMinutes</dd>
+            <dt class="col-sm-2">DistanceKilometers</dt>
+            <dd class="col-sm-10">@workout.DistanceKilometers</dd>
+            <dt class="col-sm-2">MinHeartRate</dt>
+            <dd class="col-sm-10">@workout.MinHeartRate</dd>
+            <dt class="col-sm-2">MaxHeartRate</dt>
+            <dd class="col-sm-10">@workout.MaxHeartRate</dd>
+            <dt class="col-sm-2">Notes</dt>
+            <dd class="col-sm-10">@workout.Notes</dd>
+            <dt class="col-sm-2">Status</dt>
+            <dd class="col-sm-10">@workout.Status</dd>
+        </dl>
+        <div>
+            <a href="@($"/workouts/edit?id={workout.Id}")">Edit</a> |
+            <a href="@($"/workouts")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Workout? workout;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        workout = await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (workout is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

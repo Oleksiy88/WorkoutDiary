@@ -1,0 +1,83 @@
+@page "/workouts/delete"
+@using Microsoft.EntityFrameworkCore
+@using WorkoutDiary.Models
+@inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Workout</h2>
+    <hr />
+    @if (workout is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@workout.Title</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">PerformedOn</dt>
+            <dd class="col-sm-10">@workout.PerformedOn</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">DurationMinutes</dt>
+            <dd class="col-sm-10">@workout.DurationMinutes</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">DistanceKilometers</dt>
+            <dd class="col-sm-10">@workout.DistanceKilometers</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">MinHeartRate</dt>
+            <dd class="col-sm-10">@workout.MinHeartRate</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">MaxHeartRate</dt>
+            <dd class="col-sm-10">@workout.MaxHeartRate</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Notes</dt>
+            <dd class="col-sm-10">@workout.Notes</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Status</dt>
+            <dd class="col-sm-10">@workout.Status</dd>
+        </dl>
+        <EditForm method="post" Model="workout" OnValidSubmit="DeleteWorkout" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(workout is null)">Delete</button> |
+            <a href="/workouts">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Workout? workout;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        workout = await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (workout is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteWorkout()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Workouts.Remove(workout!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/workouts");
+    }
+}

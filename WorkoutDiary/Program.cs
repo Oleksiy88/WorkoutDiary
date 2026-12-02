@@ -9,6 +9,7 @@ builder.Services.AddRazorComponents();
 builder.Services.AddDbContextFactory<WorkoutsContext>(o =>
     o.UseSqlite("Data Source=workouts.db"));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

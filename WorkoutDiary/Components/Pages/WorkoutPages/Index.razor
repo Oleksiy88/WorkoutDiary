@@ -1,0 +1,53 @@
+@page "/workouts"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using WorkoutDiary.Models
+@using WorkoutDiary.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="workouts/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="@context.Workouts.OrderBy(w => w.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+    <PropertyColumn Property="workout => workout.Title" />
+    <PropertyColumn Property="workout => workout.PerformedOn" />
+    <PropertyColumn Property="workout => workout.DurationMinutes" />
+    <PropertyColumn Property="workout => workout.DistanceKilometers" />
+    <PropertyColumn Property="workout => workout.MinHeartRate" />
+    <PropertyColumn Property="workout => workout.MaxHeartRate" />
+    <PropertyColumn Property="workout => workout.Notes" />
+    <PropertyColumn Property="workout => workout.Status" />
+
+    <TemplateColumn Context="workout">
+        <a href="@($"workouts/edit?id={workout.Id}")">Edit</a> |
+        <a href="@($"workouts/details?id={workout.Id}")">Details</a> |
+        <a href="@($"workouts/delete?id={workout.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+<nav>
+@if (CurrentPage > 1) { <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage - 1}")">Назад</a> }
+<span class="mx-2">Сторінка @CurrentPage</span>
+@if (context.Workouts.Count() > CurrentPage * PageSize) { <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage + 1}")">Далі</a> }
+</nav>
+@code {
+    private WorkoutsContext context = default!;
+        private const int PageSize = 10;
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

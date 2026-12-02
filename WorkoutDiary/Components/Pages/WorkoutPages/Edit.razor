@@ -1,0 +1,129 @@
+@page "/workouts/edit"
+@using Microsoft.EntityFrameworkCore
+@using WorkoutDiary.Models
+@inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Workout</h2>
+<hr />
+@if (Workout is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Workout" OnValidSubmit="UpdateWorkout" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert" />
+                <input type="hidden" name="Workout.Id" value="@Workout.Id" />
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title:</label>
+                    <InputText id="title" @bind-Value="Workout.Title" class="form-control" />
+                    <ValidationMessage For="() => Workout.Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="performedon" class="form-label">PerformedOn:</label>
+                    <InputDate id="performedon" @bind-Value="Workout.PerformedOn" class="form-control" />
+                    <ValidationMessage For="() => Workout.PerformedOn" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="durationminutes" class="form-label">DurationMinutes:</label>
+                    <InputNumber id="durationminutes" @bind-Value="Workout.DurationMinutes" class="form-control" />
+                    <ValidationMessage For="() => Workout.DurationMinutes" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="distancekilometers" class="form-label">DistanceKilometers:</label>
+                    <InputNumber id="distancekilometers" @bind-Value="Workout.DistanceKilometers" class="form-control" />
+                    <ValidationMessage For="() => Workout.DistanceKilometers" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="minheartrate" class="form-label">MinHeartRate:</label>
+                    <InputNumber id="minheartrate" @bind-Value="Workout.MinHeartRate" class="form-control" />
+                    <ValidationMessage For="() => Workout.MinHeartRate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="maxheartrate" class="form-label">MaxHeartRate:</label>
+                    <InputNumber id="maxheartrate" @bind-Value="Workout.MaxHeartRate" class="form-control" />
+                    <ValidationMessage For="() => Workout.MaxHeartRate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Notes:</label>
+                    <InputText id="notes" @bind-Value="Workout.Notes" class="form-control" />
+                    <ValidationMessage For="() => Workout.Notes" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="status" class="form-label">Status:</label>
+                    <InputSelect id="status" @bind-Value="Workout.Status" class="form-select">
+                        @foreach (var s in Enum.GetValues<WorkoutStatus>())
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => Workout.Status" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/workouts">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Workout? Workout { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Workout ??= await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Workout is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateWorkout()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Workout!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!WorkoutExists(Workout!.Id))
+            {
+                NavigationManager.NotFound();
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/workouts");
+    }
+
+    private bool WorkoutExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Workouts.Any(e => e.Id == id);
+    }
+}
