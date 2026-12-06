@@ -25,9 +25,9 @@ public class Workout
 
     [StringLength(1000, ErrorMessage = "Нотатка занадто довга: не більше 1000 символів")]
     public string? Notes { get; set; }
-
+    public string TitleSearch { get; set; } = "";
     public WorkoutStatus Status { get; set; }
-        public int SportId { get; set; }
+    public int SportId { get; set; }
     public Sport? Sport { get; set; }
 
     public int ExerciseId { get; set; }

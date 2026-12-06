@@ -69,7 +69,7 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!ExerciseExists(Exercise!.Id))
+            if (!await ExerciseExistsAsync(Exercise!.Id))
             {
                 NavigationManager.NotFound();
             }
@@ -82,9 +82,9 @@ else
         NavigationManager.NavigateTo("/exercises");
     }
 
-    private bool ExerciseExists(int id)
+    private async Task<bool> ExerciseExistsAsync(int id)
     {
         using var context = DbFactory.CreateDbContext();
-        return context.Exercises.Any(e => e.Id == id);
+        return await context.Exercises.AnyAsync(e => e.Id == id);
     }
 }

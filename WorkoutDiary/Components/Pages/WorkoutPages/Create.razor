@@ -145,6 +145,7 @@
 
 
         using var context = DbFactory.CreateDbContext();
+        Workout.TitleSearch = Workout.Title.ToLowerInvariant();
         context.Workouts.Add(Workout);
 
 

@@ -161,6 +161,7 @@ else
 
 
         using var context = DbFactory.CreateDbContext();
+        Workout!.TitleSearch = Workout.Title.ToLowerInvariant();
         context.Attach(Workout!).State = EntityState.Modified;
 
 
@@ -171,7 +172,7 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!WorkoutExists(Workout!.Id))
+            if (!await WorkoutExistsAsync(Workout!.Id))
             {
                 NavigationManager.NotFound();
             }
@@ -194,9 +195,9 @@ else
 
 
 
-    private bool WorkoutExists(int id)
+    private async Task<bool> WorkoutExistsAsync(int id)
     {
         using var context = DbFactory.CreateDbContext();
-        return context.Workouts.Any(e => e.Id == id);
+        return await context.Workouts.AnyAsync(e => e.Id == id);
     }
 }

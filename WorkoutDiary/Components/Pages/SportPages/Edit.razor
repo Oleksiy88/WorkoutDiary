@@ -69,7 +69,7 @@ else
         }
         catch (DbUpdateConcurrencyException)
         {
-            if (!SportExists(Sport!.Id))
+               if (!await SportExistsAsync(Sport!.Id))
             {
                 NavigationManager.NotFound();
             }
@@ -82,9 +82,9 @@ else
         NavigationManager.NavigateTo("/sports");
     }
 
-    private bool SportExists(int id)
+    private async Task<bool> SportExistsAsync(int id)
     {
         using var context = DbFactory.CreateDbContext();
-        return context.Sports.Any(e => e.Id == id);
+        return await context.Sports.AnyAsync(e => e.Id == id);
     }
 }
