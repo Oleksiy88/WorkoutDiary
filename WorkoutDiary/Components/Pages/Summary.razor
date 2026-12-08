@@ -1,0 +1,59 @@
+@page "/summary"
+@using Microsoft.EntityFrameworkCore
+@using WorkoutDiary.Data
+@using WorkoutDiary.Services
+@inject IDbContextFactory<WorkoutsContext> DbFactory
+
+<PageTitle>Зведення</PageTitle>
+<h1>Зведення</h1>
+
+@if (total.Count == 0)
+{
+    <div class="alert alert-info">
+        Тренувань ще немає, тому підсумовувати нема чого.
+        <a href="/workouts/create">Додайте перше тренування</a>.
+    </div>
+}
+else
+{
+    <h2>За видами спорту</h2>
+    <table class="table">
+        <thead><tr><th>Вид спорту</th><th>Кількість</th><th>Хвилин</th></tr></thead>
+        <tbody>
+        @foreach (var r in bySport)
+        {
+            <tr><td>@r.Name</td><td>@r.Count</td><td>@r.Minutes</td></tr>
+        }
+        </tbody>
+        <tfoot>
+            <tr class="table-secondary fw-bold">
+                <td>@total.Name</td><td>@total.Count</td><td>@total.Minutes</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h2>За періодами</h2>
+    <table class="table">
+        <thead><tr><th>Період</th><th>Кількість</th><th>Хвилин</th></tr></thead>
+        <tbody>
+        @foreach (var r in byMonth)
+        {
+            <tr><td>@r.Name</td><td>@r.Count</td><td>@r.Minutes</td></tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<SummaryRow> bySport = new();
+    private List<SummaryRow> byMonth = new();
+    private SummaryRow total = new("Усього", 0, 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        bySport = await SummaryCalculator.BySportAsync(db.Workouts);
+        byMonth = await SummaryCalculator.ByMonthAsync(db.Workouts);
+        total   = await SummaryCalculator.TotalAsync(db.Workouts);
+    }
+}
