@@ -49,3 +49,8 @@ classDiagram
     Exercise "1" --> "*" Workout
     Workout --> WorkoutStatus
 ```
+## Скріншоти
+
+![Перелік тренувань](docs/workouts-list.png)
+![Зведення](docs/summary.png)
+![Форма створення тренування](docs/workout-create.png)

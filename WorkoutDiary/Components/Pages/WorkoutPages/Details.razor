@@ -4,22 +4,22 @@
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Подробиці тренування – Щоденник тренувань</PageTitle>
 
-<h1>Details</h1>
+<h1>Подробиці тренування</h1>
 
 <div>
-    <h2>Workout</h2>
     <hr />
     @if (workout is null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Завантаження...</em></p>
     }
-    else {
-       <WorkoutCard Workout="workout" Caption="Подробиці запису" />
+    else
+    {
+        <WorkoutCard Workout="workout" Caption="Подробиці запису" />
         <div>
-            <a href="@($"/workouts/edit?id={workout.Id}")">Edit</a> |
-            <a href="@($"/workouts")">Back to List</a>
+            <a href="@($"/workouts/edit?id={workout.Id}")">Редагувати</a> |
+            <a href="/workouts">До списку</a>
         </div>
     }
 </div>
@@ -33,7 +33,7 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-                workout = await context.Workouts
+        workout = await context.Workouts
             .Include(x => x.Sport)
             .Include(x => x.Exercise)
             .FirstOrDefaultAsync(m => m.Id == Id);

@@ -4,26 +4,24 @@
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Delete</PageTitle>
+<PageTitle>Видалення тренування – Щоденник тренувань</PageTitle>
 
-<h1>Delete</h1>
-
-<p>Are you sure you want to delete this?</p>
-<div>
-    <h2>Workout</h2>
+@if (workout is null)
+{
+    <h1>Видалення тренування</h1>
+    <p><em>Завантаження...</em></p>
+}
+else
+{
+    <h1>Видалити «@workout.Title»?</h1>
+    <p>Цю дію не можна скасувати. Перевірте, що саме буде видалено.</p>
     <hr />
-    @if (workout is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <WorkoutCard Workout="workout" Caption="Перевірте, що видаляєте" ShowDetails="false" />
-        <EditForm method="post" Model="workout" OnValidSubmit="DeleteWorkout" FormName="delete" Enhance>
-            <button type="submit" class="btn btn-danger" disabled="@(workout is null)">Delete</button> |
-            <a href="/workouts">Back to List</a>
-        </EditForm>
-    }
-</div>
+    <WorkoutCard Workout="workout" Caption="Перевірте, що видаляєте" ShowDetails="false" />
+    <EditForm method="post" Model="workout" OnValidSubmit="DeleteWorkout" FormName="delete" Enhance>
+        <button type="submit" class="btn btn-danger">Видалити</button> |
+        <a href="/workouts">До списку</a>
+    </EditForm>
+}
 
 @code {
     private Workout? workout;
@@ -34,7 +32,7 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-                workout = await context.Workouts
+        workout = await context.Workouts
             .Include(x => x.Sport)
             .Include(x => x.Exercise)
             .FirstOrDefaultAsync(m => m.Id == Id);

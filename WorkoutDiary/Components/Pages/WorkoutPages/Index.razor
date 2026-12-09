@@ -5,24 +5,25 @@
 @using WorkoutDiary.Data
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 
+<PageTitle>Тренування – Щоденник тренувань</PageTitle>
 
-<PageTitle>Index</PageTitle>
+<h1>Тренування</h1>
 
-
-<h1>Index</h1>
-
+@if (Saved)
+{
+    <div class="alert alert-success">Запис збережено</div>
+}
 
 <p>
-    <a href="workouts/create">Create New</a>
+    <a href="/workouts/create">Додати тренування</a>
 </p>
 
-
 <form method="get" class="row g-2 mb-3">
-    <div class="col">
+    <div class="col-12 col-md">
         <input name="search" value="@Search" class="form-control"
                placeholder="Пошук за назвою" />
     </div>
-    <div class="col">
+    <div class="col-12 col-md">
         <select name="sportId" class="form-select">
             <option value="">Усі види спорту</option>
             @foreach (var s in sports)
@@ -31,7 +32,7 @@
             }
         </select>
     </div>
-    <div class="col">
+    <div class="col-12 col-md">
         <select name="sort" class="form-select">
             <option value="">За назвою</option>
             <option value="date" selected="@(Sort == "date")">За датою</option>
@@ -44,37 +45,65 @@
     </div>
 </form>
 
+@if (workouts.Count == 0)
+{
+    @if (HasFilter)
+    {
+        <div class="alert alert-info">
+            Нічого не знайдено за вашим запитом.
+            <a href="/workouts">Скинути пошук і фільтри</a>.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Тренувань ще немає.
+            <a href="/workouts/create">Додайте перше тренування</a>.
+        </div>
+    }
+}
+else
+{
+    <div class="table-responsive">
+        <QuickGrid Class="table" Items="@workouts.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
+            <PropertyColumn Property="workout => workout.Title" Title="Назва" />
+            <PropertyColumn Property="workout => workout.Sport!.Name" Title="Вид спорту" />
+            <PropertyColumn Property="workout => workout.Exercise!.Name" Title="Вправа" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.PerformedOn" Title="Дата" Format="dd.MM.yyyy" />
+            <PropertyColumn Property="workout => workout.DurationMinutes" Title="Тривалість (хв)" />
+            <PropertyColumn Property="workout => workout.DistanceKilometers" Title="Дистанція (км)" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.MinHeartRate" Title="Мін. пульс" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.MaxHeartRate" Title="Макс. пульс" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.Notes" Title="Нотатки" Class="d-none d-md-table-cell" />
+            <TemplateColumn Title="Статус" Context="workout">
+                @StatusName(workout.Status)
+            </TemplateColumn>
+            <TemplateColumn Context="workout">
+                <a href="@($"/workouts/edit?id={workout.Id}")">Редагувати</a> |
+                <a href="@($"/workouts/details?id={workout.Id}")">Подробиці</a> |
+                <a href="@($"/workouts/delete?id={workout.Id}")">Видалити</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
 
-<QuickGrid Class="table" Items="@workouts.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
-    <PropertyColumn Property="workout => workout.Title" />
-    <PropertyColumn Property="workout => workout.Sport!.Name" Title="Вид спорту" />
-    <PropertyColumn Property="workout => workout.Exercise!.Name" Title="Вправа" />
-    <PropertyColumn Property="workout => workout.PerformedOn" />
-    <PropertyColumn Property="workout => workout.DurationMinutes" />
-    <PropertyColumn Property="workout => workout.DistanceKilometers" />
-    <PropertyColumn Property="workout => workout.MinHeartRate" />
-    <PropertyColumn Property="workout => workout.MaxHeartRate" />
-    <PropertyColumn Property="workout => workout.Notes" />
-    <PropertyColumn Property="workout => workout.Status" />
+    <nav>
+        @if (CurrentPage > 1)
+        {
+            <a class="btn btn-outline-secondary" href="@($"/workouts?page={CurrentPage - 1}&search={Search}&sportId={SportId}&sort={Sort}")">Назад</a>
+        }
+        <span class="mx-2">Сторінка @CurrentPage</span>
+        @if (workouts.Count > CurrentPage * PageSize)
+        {
+            <a class="btn btn-outline-secondary" href="@($"/workouts?page={CurrentPage + 1}&search={Search}&sportId={SportId}&sort={Sort}")">Далі</a>
+        }
+    </nav>
+}
 
-
-    <TemplateColumn Context="workout">
-        <a href="@($"workouts/edit?id={workout.Id}")">Edit</a> |
-        <a href="@($"workouts/details?id={workout.Id}")">Details</a> |
-        <a href="@($"workouts/delete?id={workout.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
-<nav>
-@if (CurrentPage > 1) { <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage - 1}&search={Search}&sportId={SportId}&sort={Sort}")">Назад</a> }
-<span class="mx-2">Сторінка @CurrentPage</span>
-@if (workouts.Count > CurrentPage * PageSize) { <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage + 1}&search={Search}&sportId={SportId}&sort={Sort}")">Далі</a> }
-</nav>
 @code {
     private const int PageSize = 10;
 
     private List<Workout> workouts = new();
     private List<Sport> sports = new();
-
 
     [SupplyParameterFromQuery]
     public int? Page { get; set; }
@@ -83,9 +112,20 @@
     [SupplyParameterFromQuery] public int? SportId { get; set; }
     [SupplyParameterFromQuery] public string? Sort { get; set; }
 
+    [SupplyParameterFromQuery(Name = "saved")]
+    public bool Saved { get; set; }
 
     private int CurrentPage => Page is > 0 ? Page.Value : 1;
 
+    private bool HasFilter => !string.IsNullOrWhiteSpace(Search) || SportId is not null;
+
+    private static string StatusName(WorkoutStatus s) => s switch
+    {
+        WorkoutStatus.Planned => "Заплановано",
+        WorkoutStatus.Completed => "Виконано",
+        WorkoutStatus.Skipped => "Пропущено",
+        _ => s.ToString()
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -94,7 +134,6 @@
         await using var db = await DbFactory.CreateDbContextAsync();
         sports = await db.Sports.OrderBy(s => s.Name).ToListAsync();
     }
-
 
     private async Task<List<Workout>> LoadAsync()
     {
