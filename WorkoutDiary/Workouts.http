@@ -1,0 +1,13 @@
+@host = http://localhost:5093
+
+### Перелік тренувань
+GET {{host}}/api/workouts
+
+### Одне тренування
+GET {{host}}/api/workouts/1
+
+### Неіснуюче тренування
+GET {{host}}/api/workouts/99999
+
+### Зведення
+GET {{host}}/api/summary
