@@ -3,13 +3,19 @@
 @using WorkoutDiary.Models
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Delete> Logger
+
 
 <PageTitle>Видалення тренування – Щоденник тренувань</PageTitle>
+
 
 @if (workout is null)
 {
     <h1>Видалення тренування</h1>
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Тренування не знайдено — можливо, його видалено.
+        <a href="/workouts">До переліку</a>.
+    </div>
 }
 else
 {
@@ -23,11 +29,14 @@ else
     </EditForm>
 }
 
+
 @code {
     private Workout? workout;
 
+
     [SupplyParameterFromQuery]
     private int Id { get; set; }
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -36,18 +45,15 @@ else
             .Include(x => x.Sport)
             .Include(x => x.Exercise)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (workout is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
+
 
     private async Task DeleteWorkout()
     {
         using var context = DbFactory.CreateDbContext();
         context.Workouts.Remove(workout!);
         await context.SaveChangesAsync();
+        Logger.LogInformation("Видалено тренування {Id}", workout!.Id);
         NavigationManager.NavigateTo("/workouts");
     }
 }

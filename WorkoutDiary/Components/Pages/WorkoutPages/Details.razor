@@ -2,17 +2,22 @@
 @using Microsoft.EntityFrameworkCore
 @using WorkoutDiary.Models
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
-@inject NavigationManager NavigationManager
+
 
 <PageTitle>Подробиці тренування – Щоденник тренувань</PageTitle>
 
+
 <h1>Подробиці тренування</h1>
+
 
 <div>
     <hr />
     @if (workout is null)
     {
-        <p><em>Завантаження...</em></p>
+        <div class="alert alert-warning">
+            Тренування не знайдено — можливо, його видалено.
+            <a href="/workouts">До переліку</a>.
+        </div>
     }
     else
     {
@@ -24,11 +29,14 @@
     }
 </div>
 
+
 @code {
     private Workout? workout;
 
+
     [SupplyParameterFromQuery]
     private int Id { get; set; }
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -37,10 +45,5 @@
             .Include(x => x.Sport)
             .Include(x => x.Exercise)
             .FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (workout is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 }

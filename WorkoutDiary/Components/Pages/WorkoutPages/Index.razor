@@ -4,6 +4,7 @@
 @using WorkoutDiary.Models
 @using WorkoutDiary.Data
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
+@inject IConfiguration Config
 
 <PageTitle>Тренування – Щоденник тренувань</PageTitle>
 
@@ -100,7 +101,7 @@ else
 }
 
 @code {
-    private const int PageSize = 10;
+    private int PageSize => Config.GetValue<int>("WorkoutDiary:PageSize");
 
     private List<Workout> workouts = new();
     private List<Sport> sports = new();

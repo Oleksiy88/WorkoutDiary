@@ -4,6 +4,7 @@
 @using WorkoutDiary.Models
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Edit> Logger
 
 <PageTitle>Редагування тренування – Щоденник тренувань</PageTitle>
 
@@ -12,7 +13,10 @@
 
 @if (Workout is null)
 {
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Тренування не знайдено — можливо, його видалено.
+        <a href="/workouts">До переліку</a>.
+    </div>
 }
 else
 {
@@ -131,10 +135,6 @@ else
         sports = await context.Sports.OrderBy(s => s.Name).ToListAsync();
         exercises = await context.Exercises.OrderBy(e => e.Name).ToListAsync();
 
-        if (Workout is null)
-        {
-            NavigationManager.NotFound();
-        }
     }
 
     private async Task UpdateWorkout()
@@ -170,7 +170,7 @@ else
             error = "Тренування з такою назвою на цю дату вже є";
             return;
         }
-
+        Logger.LogInformation("Змінено тренування {Id}", Workout.Id);
         NavigationManager.NavigateTo("/workouts?saved=true");
     }
 

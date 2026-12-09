@@ -4,6 +4,7 @@
 @using WorkoutDiary.Models
 @inject IDbContextFactory<WorkoutDiary.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject ILogger<Create> Logger
 
 <PageTitle>Нове тренування – Щоденник тренувань</PageTitle>
 
@@ -150,7 +151,7 @@
             error = "Тренування з такою назвою на цю дату вже є";
             return;
         }
-
+        Logger.LogInformation("Створено тренування {Id}", Workout.Id);
         NavigationManager.NavigateTo("/workouts?saved=true");
     }
 }

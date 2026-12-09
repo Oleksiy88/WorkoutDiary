@@ -12,12 +12,18 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents();
 builder.Services.AddDbContextFactory<WorkoutsContext>(o =>
-    o.UseSqlite("Data Source=workouts.db"));
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
+var factory = app.Services
+    .GetRequiredService<IDbContextFactory<WorkoutsContext>>();
+await using (var db = await factory.CreateDbContextAsync())
+{
+    await db.Database.MigrateAsync();
+}
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

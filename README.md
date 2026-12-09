@@ -64,3 +64,22 @@ classDiagram
 - `GET /api/summary` — зведення за видами спорту: кількість тренувань і сумарна тривалість у хвилинах.
 
 Приклади звертань — у файлі `WorkoutDiary/Workouts.http`.
+
+## Контейнеризація (Docker)
+
+На машині розробника Docker не встановлено, тому образ не збирався. Порядок дій для машини з Docker (команди виконують у каталозі застосунку `WorkoutDiary/WorkoutDiary`):
+
+1. Створити образ засобами .NET SDK без Dockerfile:
+
+   `dotnet publish -c Release --os linux --arch x64 -p:ContainerImageTag=latest /t:PublishContainer`
+
+   Образ отримує назву `workoutdiary:latest` (назва збірки малими літерами) і слухає порт 8080. Перевірити: `docker images`.
+
+2. Створити том для бази даних: `docker volume create workoutdiary-data`.
+
+3. Запустити контейнер:
+
+    docker run --rm -p 8080:8080 `
+      -v workoutdiary-data:/home/app/data `
+      -e ConnectionStrings__Default="Data Source=/home/app/data/workouts.db" `
+      workoutdiary:latest
