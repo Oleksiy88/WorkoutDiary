@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="WorkoutDiary.Tests/WorkoutDiary.Tests.csproj" />
+  <Project Path="WorkoutDiary/WorkoutDiary.csproj" />
+</Solution>
